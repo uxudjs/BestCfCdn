@@ -66,6 +66,8 @@
 | `ENABLE_WXPUSHER` | 启用异常通知 |
 | `UPDATE_BACKUP_RETENTION` | `1` 保留最新备份；`0` 在更新成功后删除，失败时仍保留救援备份 |
 
+建议通过运行进程的 `GITHUB_SYNC_TOKEN` 环境变量注入凭据。未设置该变量时才读取 `config.json`，设置为空会拒绝同步。定时任务需单独配置运行环境，避免将凭据写入命令行或定时任务定义。
+
 不要提交真实 Token。`config.json` 已被 Git 忽略，但仍是本地明文文件，请使用最小权限凭据。
 
 <details>
@@ -104,7 +106,7 @@ setup 只修复项目内 `.venv`/`.xray`；旧 `.sing-box/` 仅供人工回滚�
 <details>
 <summary><strong>维护与兼容性</strong></summary>
 
-- 支持 Windows 10 / 11、常见 Linux、Python 3.9+、Git 与 curl。
+- 支持 Windows 10 / 11、常见 Linux、Python 3.10+、Git 与 curl。
 - 公开入口为根目录 `main.py`、`setup.ps1`、`setup.sh`；内部实现位于 `core/`。
 - 上述规范模板是唯一应编辑的示例；根目录同名 JSON 仅供旧版更新器在快进前读取，请勿单独编辑。
 - 维护者内部命令：`python -m core.github_sync`、`python -m core.scheduled_run`、`scripts/update_fork.*`。
@@ -171,6 +173,8 @@ setup 只修复项目内 `.venv`/`.xray`；旧 `.sing-box/` 仅供人工回滚�
 | `ENABLE_WXPUSHER` | 啟用異常通知 |
 | `UPDATE_BACKUP_RETENTION` | `1` 保留最新備份；`0` 在更新成功後刪除，失敗時仍保留救援備份 |
 
+建議透過執行程序的 `GITHUB_SYNC_TOKEN` 環境變數注入憑證。未設定該變數時才讀取 `config.json`，設為空值會拒絕同步。排程工作需另行設定執行環境，避免將憑證寫入命令列或排程定義。
+
 不要提交真實 Token。`config.json` 已被 Git 忽略，但仍是本機明文檔案，請使用最小權限憑據。
 
 <details>
@@ -209,7 +213,7 @@ setup 只修復專案內 `.venv`/`.xray`；舊 `.sing-box/` 僅供人工回滾�
 <details>
 <summary><strong>維護與相容性</strong></summary>
 
-- 支援 Windows 10 / 11、常見 Linux、Python 3.9+、Git 與 curl。
+- 支援 Windows 10 / 11、常見 Linux、Python 3.10+、Git 與 curl。
 - 公開入口為根目錄 `main.py`、`setup.ps1`、`setup.sh`；內部實作位於 `core/`。
 - 上述規範範本是唯一應編輯的範例；根目錄同名 JSON 僅供舊版更新器在快進前讀取，請勿單獨編輯。
 - 維護者內部命令：`python -m core.github_sync`、`python -m core.scheduled_run`、`scripts/update_fork.*`。
@@ -276,6 +280,8 @@ See [`config/config.example.json`](./config/config.example.json) for every optio
 | `ENABLE_WXPUSHER` | Enables error notifications |
 | `UPDATE_BACKUP_RETENTION` | `1` keeps the latest backup; `0` removes it after success while preserving rescue backups after failure |
 
+Prefer the `GITHUB_SYNC_TOKEN` process environment variable. Sync falls back to `config.json` only when the variable is absent. An empty override stops sync. Configure the scheduler environment separately and keep secrets out of command lines and job definitions.
+
 Never commit real tokens. Git ignores `config.json`, but it is still a plaintext local file; use least-privilege credentials.
 
 <details>
@@ -314,7 +320,7 @@ Setup repairs only project-local `.venv`/`.xray`; legacy `.sing-box/` is retaine
 <details>
 <summary><strong>Maintenance and compatibility</strong></summary>
 
-- Supports Windows 10 / 11, common Linux distributions, Python 3.9+, Git, and curl.
+- Supports Windows 10 / 11, common Linux distributions, Python 3.10+, Git, and curl.
 - Public entry points are root-level `main.py`, `setup.ps1`, and `setup.sh`; implementation lives under `core/`.
 - The canonical template linked above is the only example to edit; the same-named root JSON exists only for legacy updaters to read before fast-forwarding. Do not edit it independently.
 - Maintainer commands: `python -m core.github_sync`, `python -m core.scheduled_run`, and `scripts/update_fork.*`.

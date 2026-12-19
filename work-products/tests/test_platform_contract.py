@@ -133,17 +133,19 @@ class TheoreticalPlatformContractTests(unittest.TestCase):
             PROJECT_ROOT.parent / "CfGfwAX" / "AGENTS.md",
             PROJECT_ROOT.parent / "CGAX-Pages" / "AGENTS.md",
         )
-        for path in guidance_files:
-            guidance = path.read_text(encoding="utf-8")
-            with self.subTest(path=path.name):
-                self.assertNotIn("tests.test_chain_proxy", guidance)
-                self.assertIn("work-products/tests", guidance)
         command = (
             ".\\.venv\\Scripts\\python.exe -m unittest discover "
             "-s work-products/tests -p test_chain_proxy.py -v"
         )
-        self.assertIn(command, guidance_files[1].read_text(encoding="utf-8"))
-        self.assertIn(command, guidance_files[2].read_text(encoding="utf-8"))
+        for path in guidance_files:
+            with self.subTest(repo=path.parent.name):
+                if path.parent != PROJECT_ROOT and not path.parent.exists():
+                    self.skipTest(f"Sibling checkout unavailable: {path.parent.name}")
+                guidance = path.read_text(encoding="utf-8")
+                self.assertNotIn("tests.test_chain_proxy", guidance)
+                self.assertIn("work-products/tests", guidance)
+                if path.parent != PROJECT_ROOT:
+                    self.assertIn(command, guidance)
 
     def test_windows_and_linux_use_the_same_grouped_template_and_modules(self):
         windows_setup = (PROJECT_ROOT / "setup.ps1").read_text(encoding="utf-8-sig")

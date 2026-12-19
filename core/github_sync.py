@@ -4,6 +4,7 @@
 import argparse
 import base64
 import json
+import os
 import re
 import sys
 import time
@@ -28,7 +29,9 @@ def load_config(path):
 
 
 def validate_config(config):
-    token = str(config.get("GITHUB_SYNC_TOKEN", "")).strip()
+    # An explicitly empty override must never reactivate an older file token.
+    raw_token = os.environ.get("GITHUB_SYNC_TOKEN", config.get("GITHUB_SYNC_TOKEN", ""))
+    token = raw_token.strip() if isinstance(raw_token, str) else ""
     repository = str(config.get("GITHUB_SYNC_REPOSITORY", "")).strip()
     branch = str(config.get("GITHUB_SYNC_BRANCH", "main")).strip()
     remote_path = str(config.get("GITHUB_SYNC_REMOTE_PATH", "ip.txt")).strip()
@@ -37,8 +40,8 @@ def validate_config(config):
     retries = int(config.get("GITHUB_SYNC_CONFLICT_RETRIES", 5))
 
     placeholders = ("your_", "请填写")
-    if not token or token.startswith(placeholders):
-        raise ValueError("请在 config.json 中填写 GITHUB_SYNC_TOKEN")
+    if token.startswith(placeholders) or not re.fullmatch(r"[!-~]+", token):
+        raise ValueError("请通过环境变量或 config.json 设置有效的 GITHUB_SYNC_TOKEN")
     if not repository or repository.startswith(placeholders) or repository.count("/") != 1:
         raise ValueError("GITHUB_SYNC_REPOSITORY 必须为 owner/repo 格式")
     if not branch:

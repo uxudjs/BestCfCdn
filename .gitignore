@@ -6,6 +6,9 @@ __pycache__/
 .cfnb_schedule.lock
 cron.log
 config.json
+.env
+.env.*
+!.env.example
 ip.local.txt
 valid_tokens.txt
 ipinfo_cache.txt

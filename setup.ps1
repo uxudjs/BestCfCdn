@@ -488,6 +488,12 @@ if (-not $dependenciesReady) {
         if (-not $bootstrap) { throw "Python 安装后仍无法检测，请重新打开 PowerShell 再运行。" }
     }
 
+    $versionArgs = @($bootstrap.Prefix) + @(
+        "-c", "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)"
+    )
+    if (-not (Invoke-NativeCommand -FilePath $bootstrap.Path -Arguments $versionArgs -AllowFailure -Quiet)) {
+        throw "新建或修复 .venv 需要 Python 3.10 或更高版本。"
+    }
     if (Test-Path -LiteralPath $venvPath -PathType Container) {
         $venvBackupPath = Join-Path $ScriptDir (".venv.repair-{0}" -f [guid]::NewGuid().ToString("N"))
         if (Test-Path -LiteralPath $venvBackupPath) { throw ".venv 修复备份路径已存在，拒绝覆盖。" }
@@ -694,7 +700,7 @@ Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host " 🎉 部署完成！" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "1. 在 config.json 填写 GITHUB_SYNC_TOKEN、GITHUB_SYNC_REPOSITORY 和 GITHUB_SYNC_FIELD_ID" -ForegroundColor White
+Write-Host "1. 在 config.json 填写 GITHUB_SYNC_REPOSITORY 和 GITHUB_SYNC_FIELD_ID，建议通过运行环境设置 GITHUB_SYNC_TOKEN" -ForegroundColor White
 Write-Host "2. 微信推送默认关闭；需要时再填写 WxPusher 信息并启用" -ForegroundColor White
 if ($scheduleEnabled) {
     Write-Host "3. 计划任务使用固定解释器：$PythonExePath" -ForegroundColor Gray

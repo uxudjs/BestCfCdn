@@ -314,7 +314,7 @@
     "_comment_UPDATE_BACKUP_RETENTION": "setup 更新成功后保留的配置备份数；0=不保留，1=仅保留最新一份（只允许0或1；更新失败时始终保留一份救援备份）",
 
     "GITHUB_SYNC_TOKEN": "your_github_personal_access_token_here",
-    "_comment_GITHUB_SYNC_TOKEN": "GitHub Personal Access Token，仅需 Contents 读写权限；请勿提交真实令牌",
+    "_comment_GITHUB_SYNC_TOKEN": "优先从进程环境变量 GITHUB_SYNC_TOKEN 读取，未设置时才使用此值。仅需目标仓库 Contents 读写权限，请勿提交真实令牌",
 
     "GITHUB_SYNC_REPOSITORY": "your_github_username/your_repo_name",
     "_comment_GITHUB_SYNC_REPOSITORY": "目标仓库，格式为 owner/repo",

@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from core import github_sync, local_state, scheduled_run
+from scripts.sync_config_template import sync_template
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +25,50 @@ class ConfigDefaultsTests(unittest.TestCase):
             self.CONFIG_TEMPLATE.read_bytes(),
             legacy_bridge.read_bytes(),
         )
+
+    def test_sync_uses_environment_only_when_present(self):
+        config = {
+            "GITHUB_SYNC_FIELD_ID": "test",
+            "GITHUB_SYNC_REPOSITORY": "test/example",
+            "GITHUB_SYNC_TOKEN": "local-example",
+        }
+        with mock.patch.dict(os.environ):
+            os.environ.pop("GITHUB_SYNC_TOKEN", None)
+            self.assertEqual("local-example", github_sync.validate_config(config)[0])
+            os.environ["GITHUB_SYNC_TOKEN"] = "runtime-example"
+            self.assertEqual("runtime-example", github_sync.validate_config(config)[0])
+            self.assertEqual("local-example", config["GITHUB_SYNC_TOKEN"])
+            del config["GITHUB_SYNC_TOKEN"]
+            self.assertEqual("runtime-example", github_sync.validate_config(config)[0])
+
+    def test_invalid_environment_token_stops_sync_without_disclosure(self):
+        config = {"GITHUB_SYNC_TOKEN": "old-example"}
+        for value in ("", "  ", "your_dummy", "bad example", "bad\nexample", "測試"):
+            with self.subTest(value=value), mock.patch.dict(os.environ, GITHUB_SYNC_TOKEN=value):
+                with self.assertRaisesRegex(ValueError, "GITHUB_SYNC_TOKEN") as caught:
+                    github_sync.validate_config(config)
+                if value.strip():
+                    self.assertNotIn(value, str(caught.exception))
+
+    def test_template_refresh_preserves_local_config_and_rejects_token(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "config" / "config.example.json"
+            source.parent.mkdir()
+            source.write_bytes(self.CONFIG_TEMPLATE.read_bytes())
+            local = root / "config.json"
+            local.write_bytes(b"unchanged")
+            sync_template(root)
+            sync_template(root)
+            legacy = root / "config.example.json"
+            self.assertEqual(source.read_bytes(), legacy.read_bytes())
+            data = json.loads(source.read_text(encoding="utf-8-sig"))
+            data["GITHUB_SYNC_TOKEN"] = "private-example"
+            source.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "GITHUB_SYNC_TOKEN"):
+                sync_template(root)
+            self.assertEqual(self.CONFIG_TEMPLATE.read_bytes(), legacy.read_bytes())
+            self.assertEqual(b"unchanged", local.read_bytes())
 
     def test_terminal_field_is_at_top_and_can_be_loaded(self):
         with self.CONFIG_TEMPLATE.open("r", encoding="utf-8-sig") as file:
@@ -337,7 +382,7 @@ class SetupScriptTests(unittest.TestCase):
             for line in (PROJECT_ROOT / "requirements.txt").read_text().splitlines()
             if line.strip() and not line.startswith("#")
         }
-        self.assertEqual({"requests", "aiohttp>=3.14.3"}, requirements)
+        self.assertEqual({"requests>=2.34.2,<3", "aiohttp>=3.14.3,<4"}, requirements)
 
     def test_update_scripts_do_not_force_reset_or_embed_tokens(self):
         for name in ("scripts/update_fork.ps1", "scripts/update_fork.sh"):

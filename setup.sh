@@ -446,6 +446,10 @@ if [[ -e $VENV_DIR && ! -d $VENV_DIR ]]; then
     exit 1
 fi
 if ! validate_project_venv; then
+    if ! "$BOOTSTRAP_PYTHON" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then
+        echo -e "${RED}❌ 新建或修复 .venv 需要 Python 3.10 或更高版本。${NC}" >&2
+        exit 1
+    fi
     VENV_NEEDS_REPAIR=true
     if [[ -d $VENV_DIR ]]; then
         VENV_BACKUP="$SCRIPT_DIR/.venv.repair-$$"
@@ -552,7 +556,7 @@ chmod +x setup.sh 2>/dev/null || true
 echo -e "\n${CYAN}========================================"
 echo -e " 🎉 部署完成！"
 echo -e "========================================${NC}"
-echo -e "1. 在 config.json 填写 GitHub 同步信息和本终端唯一名称"
+echo -e "1. 在 config.json 填写 GITHUB_SYNC_REPOSITORY 和 GITHUB_SYNC_FIELD_ID，建议通过运行环境设置 GITHUB_SYNC_TOKEN"
 echo -e "2. 微信推送默认关闭，需要时再启用"
 echo -e "3. 手动测试: ${CYAN}$PYTHON_PATH main.py${NC}"
 if [[ $SCHEDULE_ENABLED == true ]]; then
